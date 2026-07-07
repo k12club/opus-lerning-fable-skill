@@ -80,6 +80,7 @@ Mid-loop, re-test only the leaking scenarios — cheap and fast. But an edit tha
 | Simpler alternative | Agents with tool access can just Read the skill file from disk — tell them the path. Use embedding only when agents must stay tool-less. |
 | Stale content | Before launching a with-skill round, assert the latest edits are present in whatever the agents will see. |
 | Relaunching after edits | Launch via scriptPath; keep one script per round (round number in `meta.name`) so results stay attributable. |
+| Baseline contamination via CLAUDE.md | Subagents spawned by the Workflow/Agent tools inherit the session-start snapshot of global/user CLAUDE.md, so its rules reach every "no-skill" baseline agent - and moving the file mid-session changes nothing. For a clean control, set the file aside and spawn fresh `claude -p` processes (they re-read disk at startup), then restore it immediately and verify the checksum. Run judges only after restoring, on saved transcripts, so the judge arm stays identical across rounds. |
 
 ## Quick Reference
 
