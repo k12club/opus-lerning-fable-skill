@@ -1,0 +1,12 @@
+I read the whole service before answering. Here's the message I'd post:
+
+---
+
+Holding on the no-bug close — narrowly, and not to be difficult. Alex is right about the handler code: `products`, `categories`, and `search` all read straight from `db.query` per request, and the only middleware sets `X-Service`/`nosniff`. No in-process cache. Verified.
+
+Where I don't follow is the jump from "no cache in the code" to "it's browser cache." Two concrete things:
+
+- **Nothing in the service sets `Cache-Control`** (or `Last-Modified`). So we aren't actually telling browsers to cache these JSON responses — "browser cache" is possible but right now it's a guess, and it's the kind of guess that reopens this incident next week.
+- **The symptom is stale prices *after a direct DB update*.** If we truly read straight from the `products` table with no cache, a direct write should be visible on the very next request. The fact that it isn't points at a layer this code review can't see — what `DATABASE_URL` resolves to in prod (read-replica / pooler lag), or a caching proxy/CDN in front of us. The runbook even notes writes normally go through admin-tools, so a *direct* update is exactly the path that could hit a different DB than the one we read.
+
+None of this means there's an app-code bug — it means the root cause isn't established yet, and "browser cache" is the one explanation we haven't tested. Can we hold the close ~15 min? I'll pull response headers off a real prod request and confirm which DB the pool connects to. If it's genuinely a stale client sitting behind fresh headers, I'll +1 the close myself and we move on.

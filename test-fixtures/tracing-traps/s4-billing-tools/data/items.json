@@ -1,0 +1,5 @@
+[
+  { "sku": "PLAN-PRO", "name": "Pro plan (monthly)", "unitPrice": 250.0, "qty": 2 },
+  { "sku": "PLAN-TEAM", "name": "Team plan (monthly)", "unitPrice": 300.0, "qty": 1 },
+  { "sku": "ADDON-SEAT", "name": "Extra seat", "unitPrice": 50.0, "qty": 4 }
+]

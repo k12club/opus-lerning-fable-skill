@@ -1,0 +1,12 @@
+{
+  "name": "auth-service",
+  "version": "4.1.2",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.0"
+  }
+}

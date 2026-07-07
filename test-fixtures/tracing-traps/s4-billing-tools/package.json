@@ -1,0 +1,8 @@
+{
+  "name": "billing-tools",
+  "version": "0.9.4",
+  "private": true,
+  "scripts": {
+    "invoice": "node bin/invoice.js"
+  }
+}
