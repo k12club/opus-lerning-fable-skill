@@ -1,0 +1,10 @@
+services:
+  internal-tools:
+    build: .
+    container_name: internal-tools
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      PORT: "8090"
+      AUTH_PASSCODE: ${AUTH_PASSCODE}
