@@ -1,0 +1,8 @@
+{
+  "name": "netting-checkout",
+  "version": "1.4.2",
+  "private": true,
+  "scripts": {
+    "check": "node check.js"
+  }
+}
