@@ -1,0 +1,20 @@
+{
+  "name": "claude-skills",
+  "version": "1.0.0",
+  "description": "Personal Claude Code skills. Working discipline: executing ambiguous tasks, runbook-first investigation, exit-path parity, fail-closed glue, a measurable Thai UI rubric, and the pressure-testing loop the others were built with. Code craft: interface-first design, read-before-write reconnaissance, refactor-in-steps, types-as-design, and self-review.",
+  "author": {
+    "name": "palm",
+    "url": "https://github.com/k12club"
+  },
+  "repository": "https://github.com/k12club/claude-skills",
+  "homepage": "https://github.com/k12club/claude-skills#readme",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "code-quality",
+    "refactoring",
+    "api-design",
+    "debugging",
+    "code-review"
+  ]
+}

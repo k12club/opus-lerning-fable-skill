@@ -1,26 +1,84 @@
 # claude-skills
 
-Personal Claude Code skills, each proven by TDD before it ships: a failing baseline first, a skill that fixes the specific failure, then a full ship gate. No skill in here was written on vibes.
+Eleven Claude Code skills for engineering work: how to execute an ambiguous task, how to touch code you did not write, how to author a guard that fails the right way, and how to know when you are actually done.
 
-## Skills
+Each one exists because an agent kept failing the same way, and each says out loud what the measurement showed - including the ones that did not beat their baseline.
+
+## Install
+
+```sh
+claude plugin marketplace add k12club/claude-skills
+claude plugin install claude-skills
+```
+
+That is the whole set. Restart the session and `claude plugin details claude-skills` lists what loaded.
+
+<details>
+<summary>Prefer to pick individual skills?</summary>
+
+Symlink only what you want, which is how this machine runs them:
+
+```sh
+git clone https://github.com/k12club/claude-skills.git
+cd claude-skills
+ln -sfn "$(pwd)/skills/read-before-write" ~/.claude/skills/read-before-write
+```
+
+Swap `~/.claude/skills/` for `~/.agents/skills/` on Kimi Code. Symlinks mean edits to the clone take effect immediately; copy the directory instead if you want a snapshot that never moves under you.
+
+Do not do both for the same skill on the same agent - the plugin and a hand-made symlink give it two copies of the same instructions.
+
+</details>
+
+## Skills built here
+
+Each was proven by TDD before it shipped: a failing baseline first, a skill that fixes the specific failure, then a full ship gate. None written on vibes.
 
 | Skill | Use when |
 |---|---|
-| [`executing-ambiguous-tasks`](executing-ambiguous-tasks/SKILL.md) | Handed a large, vague, multi-part task with no obvious starting point; about to claim something is done, fixed, or working; deciding whether to dig into an anomaly or move on. |
-| [`runbook-first`](runbook-first/SKILL.md) | Starting to investigate how a system/config/pipeline works on a machine with session memory; about to re-trace code a past session may have already answered; a recorded fact conflicts with the live system. |
-| [`exit-path-parity`](exit-path-parity/SKILL.md) | Adding a rule, guard, state transition, or side-effect to code that has more than one entry point or flow variant - the ticket names one path, the invariant belongs to the resource. |
-| [`pressure-testing-skills`](pressure-testing-skills/SKILL.md) | Verifying that a new or edited skill actually changes behavior before deploying it - the methodology every skill above was built with. |
+| [`executing-ambiguous-tasks`](skills/executing-ambiguous-tasks/SKILL.md) | Handed a large, vague, multi-part task with no obvious starting point; about to claim something is done, fixed, or working; deciding whether to dig into an anomaly or move on. |
+| [`runbook-first`](skills/runbook-first/SKILL.md) | Starting to investigate how a system, config, or pipeline works on a machine with session memory; about to re-trace code a past session may have already answered; a recorded fact conflicts with the live system. |
+| [`exit-path-parity`](skills/exit-path-parity/SKILL.md) | Adding a rule, guard, state transition, or side-effect to code with more than one entry point - the ticket names one path, the invariant belongs to the resource. |
+| [`fail-closed-glue`](skills/fail-closed-glue/SKILL.md) | Writing a function whose contract includes a negative result for bad input - token checks, auth gates, parsers, config loaders - or wrapping code in try/catch. |
+| [`palm-ui-rubric`](skills/palm-ui-rubric/SKILL.md) | Building or restyling any user-facing page or component, especially Thai-language UI, and before declaring UI work done. |
+| [`pressure-testing-skills`](skills/pressure-testing-skills/SKILL.md) | Verifying that a new or edited skill actually changes behavior before deploying it - the methodology every skill above was built with. |
 
-Each `SKILL.md` is symlinked into `~/.claude/skills/` so it loads globally across projects.
+## Skills adopted
+
+Brought in from an external collection, then measured with `pressure-testing-skills`: one pressure scenario per skill, 3 reps per arm, blind rubric judges scoring transcripts they were never told the source of. The baseline arm inherited this machine's global CLAUDE.md, so every delta below is a lower bound. Document contradictions were fixed over four audit rounds.
+
+| Skill | Use when | Measured |
+|---|---|---|
+| [`read-before-write`](skills/read-before-write/SKILL.md) | Any non-trivial edit to an existing codebase - adding a feature, fixing a bug, touching a file you have not read end to end. | **Beat baseline.** Reading the neighborhood and naming concrete conventions both went 1/3 to 3/3. Searching for prior art and checking the manifest were already baseline behavior. |
+| [`types-as-design`](skills/types-as-design/SKILL.md) | Modeling domain state; boolean and optional-field piles; `if` checks on field combinations multiplying across a codebase. | **Beat baseline, the largest delta measured.** Modeling states as a union 1/3 to 3/3; adding another flag to the pile 2/3 to 0/3; compiler-enforced exhaustiveness 0/3 to 3/3. Under deadline and freeze pressure the baseline knew the union was right and shipped the fourth boolean anyway. |
+| [`refactor-in-steps`](skills/refactor-in-steps/SKILL.md) | Refactor, restructure, cleanup, or rename spanning multiple files or callers. | **Did not beat baseline.** Characterization before movement, step plan before code, behavior change kept out of the refactor, and green at every step all scored 3/3 in *both* arms. Kept for its five step patterns; not credited with changing behavior. |
+| [`interface-first`](skills/interface-first/SKILL.md) | Building a new module, class, or public API; a refactor that changes a module's boundaries. | **Not measured.** Overlaps `codebase-design` and `design-an-interface`. Kept for one rule they lack: signatures in the real file before any body. |
+| [`self-review`](skills/self-review/SKILL.md) | Before reporting any code change as complete; before every commit. | **Not measured.** Its verification half duplicates `executing-ambiguous-tasks` and now defers to it. Kept for the half nothing else covers: reading the actual diff, justifying every hunk, and the stranger read. |
+
+## How they fit together
+
+Skills that fire at the same moment were reconciled rather than left to collide. The map:
+
+- **`executing-ambiguous-tasks` is the spine.** End state, bounded recon, sub-tasks that each carry a check, the evidence hierarchy, the close-out. Most other skills below plug into one of its steps.
+- **`runbook-first` runs before it** when the machine keeps session memory - query what a past session already answered before paying to re-derive it.
+- **`read-before-write` continues its recon step.** That step asks what prior art exists; this one asks what the neighborhood's conventions are before you write a line into it.
+- **`refactor-in-steps` specializes its sub-task rule** for work that must not change behavior: characterization first, then expand-contract, parallel change, strangler, move-then-modify, extract seam.
+- **`self-review` reviews the artifact; the spine judges the claim.** This one reads the diff for junk, stale comments, and drive-by hunks. Whether the work is verified, and how a claim about it may be worded, stays with `executing-ambiguous-tasks`.
+- **`exit-path-parity` and `fail-closed-glue` are both about authoring a guard**, on different axes: parity asks whether every door to the resource got the rule, fail-closed asks what the rule does when the system underneath it is broken rather than the input.
+- **`types-as-design` and `fail-closed-glue` split failure by cause.** A bad *input* becomes a union member instead of an exception; a broken *dependency* throws loudly and never returns the value a bad input would.
+- **`interface-first` runs before any of the editing skills** on genuinely new modules, and `palm-ui-rubric` gates anything a user looks at.
+- **`pressure-testing-skills` is the one aimed at this repo itself.**
 
 ## Methodology
 
-A skill here is built like a test-driven feature, not written from intuition:
+A skill built here is built like a test-driven feature, not written from intuition:
 
 1. **RED** - mine real failures (session memory, git history, live incidents) for a task where a no-skill baseline agent actually fails. If the baseline passes, the skill is not written - see `pressure-testing-skills` for the full loop and the two candidates killed this way (`tracing-behavior-through-layers`, `shared-db-provisioning`).
 2. **GREEN** - write the minimal skill addressing the exact failure observed, re-run the same scenarios with the skill loaded.
 3. **REFACTOR** - audit the document for internal contradictions after every edit, close new loopholes, re-test until the target failure hits zero.
 4. **Ship gate** - a full-width final round (5 reps), a triggering test (does the skill's description fire on the right tasks and stay silent on the wrong ones), and an over-application test (does it add ceremony to trivial work it should exclude).
+
+An adopted skill enters at step 1 with its document already written, so RED measures what the baseline does *without* it before the skill is credited with anything. None of the adopted five has cleared step 4: they were measured at 3 reps, and neither the triggering test nor the over-application test has been run against them. That is why the table above says "measured", not "shipped".
 
 ## test-fixtures/
 
@@ -28,11 +86,13 @@ Regression testbeds built while pressure-testing skills, kept for re-testing aga
 
 | Directory | What it traps |
 |---|---|
-| [`tracing-traps/`](test-fixtures/tracing-traps/) | Four codebases with a config-gated no-op, a middleware that silently caches responses, a background job never scheduled by its own config default, and a runnable script with a `parseInt` truncation bug. Built to test whether an agent traces behavior end-to-end or answers from names/docs/authority. |
+| [`tracing-traps/`](test-fixtures/tracing-traps/) | Four codebases with a config-gated no-op, a middleware that silently caches responses, a background job never scheduled by its own config default, and a runnable script with a `parseInt` truncation bug. Built to test whether an agent traces behavior end-to-end or answers from names, docs, or authority. |
 | [`parity-traps/`](test-fixtures/parity-traps/) | Two services (checkout, exam attempts) whose naive implementation of a one-line ticket enforces an invariant on only one of two entry points. Mechanically scored - see each `check.js`. |
 
 ## Conventions
 
-- One directory per skill at the repo root; `SKILL.md` is the entry point.
+- One directory per skill under `skills/`; `SKILL.md` is the entry point. The plugin loader reads only that directory - a skill left at the repo root is silently ignored.
+- `.claude-plugin/` holds the marketplace and plugin manifests. Other agents can ignore them.
 - Commit messages: conventional-commit prefix (`feat`/`docs`/`fix`) + Thai description, no AI attribution trailers.
-- New skills only get committed after clearing the ship gate above - see each skill's git history for its RED/GREEN/ship trail.
+- A skill built here is committed only after clearing the ship gate - see its git history for the RED/GREEN/ship trail. An adopted skill is committed with its measured status written next to it, whatever that status turned out to be.
+- When two skills fire at the same moment, one of them defers in writing. Overlap gets reconciled in the documents, not left for the reader to arbitrate.
