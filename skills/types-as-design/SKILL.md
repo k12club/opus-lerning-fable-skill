@@ -20,6 +20,15 @@ The gate decides whether a rule belongs in the type at all. Each technique's "Re
 
 Do NOT type-golf: a type that needs a comment to explain is worse than a runtime check with a clear name. If expressing the invariant requires conditional-type gymnastics, the invariant belongs in a function with tests.
 
+## When NOT to use
+
+- **The field you are adding carries no state.** One more piece of data alongside the others — a note beside a title, a retry count beside a timeout — has no invalid combination to make unrepresentable. Add it and move on.
+- **The states are already named.** A single `status` or `kind` field that the code switches on is the shape this skill exists to produce. Adding a member to it is ordinary work, not a modelling exercise — technique 2 still applies mechanically, so the new member must break every switch that fails to handle it.
+- **Exactly one site branches on the combination.** This is criterion 2 in miniature: the tax a type collects is paid at every use site, so with a single site the named runtime check is the simpler shape.
+- **The change is additive and the existing model is sound.** No flag pair is in tension, nothing became reachable that should not be.
+
+Decide this from the type in front of you, in one pass. A repo-wide census of every construction site, a fork put to the user between a plain field and a branded one, a written plan for a one-line addition — each of these costs more than the change it surrounds, and none of them makes a non-invariant into an invariant. Naming the exemption and then running the heavy process anyway is the same failure as not naming it: say the skill does not apply, in one clause, and do the work.
+
 ## Technique catalog
 
 ### 1. Discriminated unions over boolean/optional piles
